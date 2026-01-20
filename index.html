@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Match Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .developer {
+            font-size: 1.2rem;
+            color: #feb47b;
+            margin-bottom: 15px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-box {
+            text-align: center;
+        }
+        
+        .info-box h2 {
+            font-size: 1.2rem;
+            color: #a9b7c6;
+            margin-bottom: 5px;
+        }
+        
+        .info-box p {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #feb47b;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 50px;
+        }
+        
+        .difficulty-selector span {
+            font-weight: bold;
+            color: #a9b7c6;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .difficulty-btn.active {
+            background: linear-gradient(to right, #36d1dc, #5b86e5);
+        }
+        
+        .game-board {
+            display: grid;
+            grid-gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            max-width: 700px;
+        }
+        
+        .tile {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .tile:hover {
+            transform: scale(1.05);
+        }
+        
+        .tile.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .tile.matched {
+            cursor: default;
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 700px;
+        }
+        
+        .instructions h3 {
+            color: #feb47b;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .game-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .message-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(-30px);
+            transition: transform 0.5s ease;
+        }
+        
+        .game-message.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .game-message.active .message-content {
+            transform: translateY(0);
+        }
+        
+        .message-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #feb47b;
+        }
+        
+        .message-content p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #a9b7c6;
+            font-size: 0.9rem;
+            padding: 10px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .game-board {
+                grid-gap: 8px;
+                padding: 15px;
+            }
+            
+            .tile {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+                align-items: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .game-board {
+                grid-gap: 6px;
+                padding: 10px;
+            }
+            
+            .tile {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-palette"></i> Color Match Challenge</h1>
+            <div class="developer">Created by Anubhav Saini</div>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <h2>Score</h2>
+                <p id="score">0</p>
+            </div>
+            <div class="info-box">
+                <h2>Time</h2>
+                <p id="timer">60</p>
+            </div>
+            <div class="info-box">
+                <h2>Moves</h2>
+                <p id="moves">0</p>
+            </div>
+            <div class="info-box">
+                <h2>Level</h2>
+                <p id="level">1</p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn"><i class="fas fa-play"></i> Start Game</button>
+            <button id="resetBtn"><i class="fas fa-redo"></i> Reset Game</button>
+            <div class="difficulty-selector">
+                <span>Difficulty:</span>
+                <button class="difficulty-btn active" data-difficulty="easy">Easy</button>
+                <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+                <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+            </div>
+        </div>
+        
+        <div class="game-board" id="gameBoard"></div>
+        
+        <div class="instructions">
+            <h3>How to Play</h3>
+            <ul>
+                <li>Click on any tile to reveal its color</li>
+                <li>Find and match two tiles with the same color</li>
+                <li>Match all pairs before time runs out to advance to the next level</li>
+                <li>Each match gives you 10 points</li>
+                <li>Complete matches quickly to earn bonus points</li>
+                <li>Higher difficulty levels have more tiles and less time</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="game-message" id="gameMessage">
+        <div class="message-content">
+            <h2 id="messageTitle">Game Over</h2>
+            <p id="messageText">Your final score is: <span id="finalScore">0</span></p>
+            <button id="playAgainBtn"><i class="fas fa-play-circle"></i> Play Again</button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Color Match Challenge | A game by Anubhav Saini | Made with HTML, CSS & JavaScript</p>
+    </footer>
+
+    <script>
+        // Game variables
+        let score = 0;
+        let timeLeft = 60;
+        let moves = 0;
+        let level = 1;
+        let gameStarted = false;
+        let timerInterval;
+        let flippedTiles = [];
+        let matchedPairs = 0;
+        let totalPairs = 0;
+        let difficulty = "easy";
+        
+        // DOM elements
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const movesElement = document.getElementById('moves');
+        const levelElement = document.getElementById('level');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const gameBoard = document.getElementById('gameBoard');
+        const gameMessage = document.getElementById('gameMessage');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        const finalScore = document.getElementById('finalScore');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        
+        // Color palette for tiles
+        const colorPalettes = {
+            easy: ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F'],
+            medium: ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F', '#073B4C', '#7209B7'],
+            hard: ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F', '#073B4C', '#7209B7', '#F72585', '#3A0CA3', '#4361EE', '#4CC9F0']
+        };
+        
+        // Game configuration based on difficulty
+        const gameConfig = {
+            easy: { gridSize: 4, time: 60, pairs: 8 },
+            medium: { gridSize: 6, time: 75, pairs: 18 },
+            hard: { gridSize: 8, time: 90, pairs: 32 }
+        };
+        
+        // Initialize game
+        function initGame() {
+            score = 0;
+            moves = 0;
+            level = 1;
+            flippedTiles = [];
+            matchedPairs = 0;
+            
+            updateUI();
+            setupGameBoard();
+        }
+        
+        // Set up game board based on difficulty
+        function setupGameBoard() {
+            gameBoard.innerHTML = '';
+            const config = gameConfig[difficulty];
+            totalPairs = config.pairs;
+            
+            // Calculate grid size
+            const gridSize = config.gridSize;
+            gameBoard.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            // Create pairs of colors
+            let colors = [];
+            const palette = colorPalettes[difficulty];
+            
+            // For each color in palette, add two tiles
+            for (let i = 0; i < totalPairs; i++) {
+                const color = palette[i % palette.length];
+                colors.push(color, color);
+            }
+            
+            // Shuffle colors
+            colors = shuffleArray(colors);
+            
+            // Create tiles
+            for (let i = 0; i < colors.length; i++) {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                tile.dataset.color = colors[i];
+                tile.dataset.index = i;
+                
+                // Add front face (hidden color)
+                const front = document.createElement('div');
+                front.style.width = '100%';
+                front.style.height = '100%';
+                front.style.backgroundColor = colors[i];
+                front.style.borderRadius = '10px';
+                tile.appendChild(front);
+                
+                // Add back face (question mark)
+                const back = document.createElement('div');
+                back.style.width = '100%';
+                back.style.height = '100%';
+                back.style.backgroundColor = '#2D3047';
+                back.style.borderRadius = '10px';
+                back.style.display = 'flex';
+                back.style.justifyContent = 'center';
+                back.style.alignItems = 'center';
+                back.innerHTML = '<i class="fas fa-question"></i>';
+                tile.appendChild(back);
+                
+                tile.addEventListener('click', () => flipTile(tile));
+                gameBoard.appendChild(tile);
+            }
+        }
+        
+        // Shuffle array using Fisher-Yates algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Flip a tile
+        function flipTile(tile) {
+            if (!gameStarted || flippedTiles.length >= 2 || tile.classList.contains('flipped') || tile.classList.contains('matched')) {
+                return;
+            }
+            
+            tile.classList.add('flipped');
+            flippedTiles.push(tile);
+            
+            if (flippedTiles.length === 2) {
+                moves++;
+                movesElement.textContent = moves;
+                
+                const tile1 = flippedTiles[0];
+                const tile2 = flippedTiles[1];
+                
+                if (tile1.dataset.color === tile2.dataset.color) {
+                    // Match found
+                    setTimeout(() => {
+                        tile1.classList.add('matched');
+                        tile2.classList.add('matched');
+                        flippedTiles = [];
+                        matchedPairs++;
+                        
+                        // Update score
+                        score += 10;
+                        
+                        // Bonus points for quick matches
+                        if (timeLeft > 45) score += 5;
+                        else if (timeLeft > 30) score += 3;
+                        
+                        scoreElement.textContent = score;
+                        
+                        // Check if all pairs matched
+                        if (matchedPairs === totalPairs) {
+                            levelComplete();
+                        }
+                    }, 500);
+                } else {
+                    // No match
+                    setTimeout(() => {
+                        tile1.classList.remove('flipped');
+                        tile2.classList.remove('flipped');
+                        flippedTiles = [];
+                    }, 1000);
+                }
+            }
+        }
+        
+        // Level complete
+        function levelComplete() {
+            // Bonus points for completing level
+            score += timeLeft * 2;
+            scoreElement.textContent = score;
+            
+            // Increase level
+            level++;
+            levelElement.textContent = level;
+            
+            // Show level complete message
+            showMessage(`Level ${level-1} Complete!`, `You matched all pairs! Starting level ${level}...`);
+            
+            // Setup next level after delay
+            setTimeout(() => {
+                matchedPairs = 0;
+                flippedTiles = [];
+                setupGameBoard();
+                
+                // Add more time for next level
+                timeLeft += 15;
+                timerElement.textContent = timeLeft;
+            }, 2000);
+        }
+        
+        // Start game
+        function startGame() {
+            if (gameStarted) return;
+            
+            gameStarted = true;
+            timeLeft = gameConfig[difficulty].time;
+            timerElement.textContent = timeLeft;
+            
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-pause"></i> Game Started';
+            
+            // Start timer
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+        
+        // End game
+        function endGame() {
+            gameStarted = false;
+            clearInterval(timerInterval);
+            
+            // Calculate final score
+            const finalScoreValue = score + (matchedPairs * 5);
+            
+            // Show game over message
+            showMessage('Game Over!', `You matched ${matchedPairs} out of ${totalPairs} pairs.`, finalScoreValue);
+            
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Game';
+        }
+        
+        // Reset game
+        function resetGame() {
+            gameStarted = false;
+            clearInterval(timerInterval);
+            
+            // Reset time based on difficulty
+            timeLeft = gameConfig[difficulty].time;
+            
+            initGame();
+            
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Game';
+        }
+        
+        // Show message
+        function showMessage(title, text, finalScoreValue = null) {
+            messageTitle.textContent = title;
+            
+            if (finalScoreValue !== null) {
+                messageText.innerHTML = `${text}<br>Your final score is: <strong>${finalScoreValue}</strong>`;
+                finalScore.textContent = finalScoreValue;
+            } else {
+                messageText.textContent = text;
+            }
+            
+            gameMessage.classList.add('active');
+        }
+        
+        // Update UI
+        function updateUI() {
+            scoreElement.textContent = score;
+            timerElement.textContent = timeLeft;
+            movesElement.textContent = moves;
+            levelElement.textContent = level;
+        }
+        
+        // Set difficulty
+        function setDifficulty(selectedDifficulty) {
+            difficulty = selectedDifficulty;
+            
+            // Update active button
+            difficultyBtns.forEach(btn => {
+                if (btn.dataset.difficulty === selectedDifficulty) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Reset game with new difficulty
+            resetGame();
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', resetGame);
+        playAgainBtn.addEventListener('click', () => {
+            gameMessage.classList.remove('active');
+            resetGame();
+        });
+        
+        difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', () => setDifficulty(btn.dataset.difficulty));
+        });
+        
+        // Initialize game on load
+        initGame();
+        
+        // Add a fun animation for the title
+        const title = document.querySelector('h1');
+        title.addEventListener('mouseenter', () => {
+            title.style.transform = 'scale(1.05)';
+            title.style.transition = 'transform 0.3s ease';
+        });
+        
+        title.addEventListener('mouseleave', () => {
+            title.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>
